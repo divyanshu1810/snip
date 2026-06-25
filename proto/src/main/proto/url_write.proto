@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package com.urlshortener.proto;
+
+option java_multiple_files = true;
+option java_package = "com.urlshortener.proto.urlwrite";
+option java_outer_classname = "UrlWriteProto";
+
+service UrlWriteService {
+  // Shorten a long URL
+  rpc ShortenUrl(ShortenUrlRequest) returns (ShortenUrlResponse);
+
+  // Delete a shortened URL (soft delete)
+  rpc DeleteUrl(DeleteUrlRequest) returns (DeleteUrlResponse);
+
+  // Get all URLs for a specific user
+  rpc GetUserUrls(GetUserUrlsRequest) returns (GetUserUrlsResponse);
+
+  // Track a click on a short URL
+  rpc TrackClick(TrackClickRequest) returns (TrackClickResponse);
+}
+
+message ShortenUrlRequest {
+  string long_url = 1;
+  string user_id = 2;
+  string custom_code = 3;    // Optional: vanity short code
+  int64 expires_in_hours = 4; // Optional: 0 = never expires
+}
+
+message ShortenUrlResponse {
+  bool success = 1;
+  string message = 2;
+  string short_code = 3;
+  string short_url = 4;
+}
+
+message DeleteUrlRequest {
+  string short_code = 1;
+  string user_id = 2;
+}
+
+message DeleteUrlResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetUserUrlsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+
+message UrlItem {
+  string short_code = 1;
+  string short_url = 2;
+  string long_url = 3;
+  int64 click_count = 4;
+  string created_at = 5;
+  string expires_at = 6;
+}
+
+message GetUserUrlsResponse {
+  repeated UrlItem urls = 1;
+  int32 total_count = 2;
+  int32 page = 3;
+  int32 size = 4;
+}
+
+message TrackClickRequest {
+  string short_code = 1;
+}
+
+message TrackClickResponse {
+  bool success = 1;
+}

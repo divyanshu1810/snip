@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: api-gateway
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# gRPC client configuration — connects to backend services
+grpc:
+  client:
+    auth-service:
+      address: static://${AUTH_SERVICE_HOST:localhost}:${AUTH_SERVICE_PORT:9091}
+      negotiation-type: plaintext
+    read-service:
+      address: static://${READ_SERVICE_HOST:localhost}:${READ_SERVICE_PORT:9092}
+      negotiation-type: plaintext
+    write-service:
+      address: static://${WRITE_SERVICE_HOST:localhost}:${WRITE_SERVICE_PORT:9093}
+      negotiation-type: plaintext
+
+# Rate limiting
+rate-limit:
+  anonymous:
+    requests-per-minute: ${RATE_LIMIT_ANON:30}
+  authenticated:
+    requests-per-minute: ${RATE_LIMIT_AUTH:100}
+
+# Logging
+logging:
+  level:
+    com.urlshortener: DEBUG

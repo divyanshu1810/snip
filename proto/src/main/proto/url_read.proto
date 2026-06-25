@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package com.urlshortener.proto;
+
+option java_multiple_files = true;
+option java_package = "com.urlshortener.proto.urlread";
+option java_outer_classname = "UrlReadProto";
+
+service UrlReadService {
+  // Resolve a short code to its original long URL
+  rpc ResolveUrl(ResolveUrlRequest) returns (ResolveUrlResponse);
+}
+
+message ResolveUrlRequest {
+  string short_code = 1;
+}
+
+message ResolveUrlResponse {
+  bool found = 1;
+  string long_url = 2;
+  string short_code = 3;
+}
