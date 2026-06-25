@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 export default function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -36,7 +36,9 @@ export default function Navbar() {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
-            {isAuthenticated ? (
+            {isLoading ? (
+              <div className="h-9 w-36" aria-hidden="true" />
+            ) : isAuthenticated ? (
               <>
                 <Link
                   href="/dashboard"
@@ -107,7 +109,7 @@ export default function Navbar() {
       {/* Mobile Menu */}
       {mobileOpen && (
         <div className="md:hidden border-t border-white/5 bg-[#030712]/95 backdrop-blur-2xl px-4 py-4 space-y-3 animate-fade-in-up">
-          {isAuthenticated ? (
+          {isLoading ? null : isAuthenticated ? (
             <>
               <div className="px-3 py-2 flex items-center gap-3 bg-white/5 rounded-xl border border-white/5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr from-primary/30 to-accent/30 text-xs font-bold text-white">

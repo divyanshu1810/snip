@@ -206,9 +206,15 @@ public class UrlHandler {
                                     urlMap.put("shortUrl", item.getShortUrl());
                                     urlMap.put("longUrl", item.getLongUrl());
                                     urlMap.put("clickCount", item.getClickCount());
+                                    urlMap.put("qrClickCount", item.getQrClickCount());
+                                    urlMap.put("latitude", item.getLatitude());
+                                    urlMap.put("longitude", item.getLongitude());
                                     urlMap.put("createdAt", item.getCreatedAt());
                                     if (!item.getExpiresAt().isEmpty()) {
                                         urlMap.put("expiresAt", item.getExpiresAt());
+                                    }
+                                    if (!item.getPlatform().isEmpty()) {
+                                        urlMap.put("platform", item.getPlatform());
                                     }
                                     urls.add(urlMap);
                                 }

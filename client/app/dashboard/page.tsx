@@ -10,7 +10,7 @@ const getPlatformName = (): string => {
   if (typeof window === "undefined") return "Web";
   const userAgent = window.navigator.userAgent;
   if (/android/i.test(userAgent)) return "Android";
-  if (/iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream) return "iOS";
+  if (/iPad|iPhone|iPod/.test(userAgent) && !("MSStream" in window)) return "iOS";
   if (/mac/i.test(userAgent)) return "macOS";
   if (/win/i.test(userAgent)) return "Windows";
   if (/linux/i.test(userAgent)) return "Linux";
@@ -38,6 +38,39 @@ const getCoordinates = (): Promise<{ latitude?: number; longitude?: number }> =>
   });
 };
 
+const hasLocation = (latitude?: number, longitude?: number) =>
+  typeof latitude === "number" &&
+  typeof longitude === "number" &&
+  (latitude !== 0 || longitude !== 0);
+
+function LocationMap({
+  latitude,
+  longitude,
+}: {
+  latitude: number;
+  longitude: number;
+}) {
+  const delta = 0.01;
+  const bbox = [
+    longitude - delta,
+    latitude - delta,
+    longitude + delta,
+    latitude + delta,
+  ].join(",");
+  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${latitude},${longitude}`;
+
+  return (
+    <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+      <iframe
+        title={`Map for ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`}
+        src={mapSrc}
+        loading="lazy"
+        className="h-36 w-full border-0"
+      />
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
@@ -51,6 +84,9 @@ export default function DashboardPage() {
   const [shortenResult, setShortenResult] = useState<{
     shortUrl: string;
     shortCode: string;
+    latitude?: number;
+    longitude?: number;
+    platform: string;
   } | null>(null);
   const [shortenError, setShortenError] = useState("");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
@@ -80,10 +116,18 @@ export default function DashboardPage() {
           );
         })
         .catch((err) => console.error("Failed to load qrcode library", err));
-    } else {
-      setQrDataUrl("");
     }
   }, [activeQrUrl]);
+
+  const openQrModal = (url: { shortUrl: string; shortCode: string }) => {
+    setQrDataUrl("");
+    setActiveQrUrl(url);
+  };
+
+  const closeQrModal = () => {
+    setActiveQrUrl(null);
+    setQrDataUrl("");
+  };
 
   const handleDownloadQr = () => {
     if (!qrDataUrl || !activeQrUrl) return;
@@ -127,7 +171,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      fetchUrls();
+      void Promise.resolve().then(fetchUrls);
     }
   }, [isAuthenticated, fetchUrls]);
 
@@ -154,6 +198,9 @@ export default function DashboardPage() {
         setShortenResult({
           shortUrl: result.shortUrl,
           shortCode: result.shortCode!,
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          platform,
         });
         setLongUrl("");
         setCustomCode("");
@@ -393,7 +440,7 @@ export default function DashboardPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setActiveQrUrl(shortenResult)}
+                        onClick={() => openQrModal(shortenResult)}
                         className="rounded-lg bg-white/5 border border-white/5 px-3 py-2 text-xs font-bold text-text-muted hover:text-text hover:bg-white/10 transition-all flex items-center gap-1"
                         title="Generate QR Code"
                       >
@@ -403,6 +450,31 @@ export default function DashboardPage() {
                         QR
                       </button>
                     </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold text-text-muted/70 uppercase">
+                      <span className="rounded-md border border-white/5 bg-white/5 px-2 py-1">
+                        Platform: {shortenResult.platform || "Unknown"}
+                      </span>
+                      {hasLocation(shortenResult.latitude, shortenResult.longitude) ? (
+                        <>
+                          <span className="rounded-md border border-white/5 bg-white/5 px-2 py-1">
+                            Lat: {shortenResult.latitude!.toFixed(4)}
+                          </span>
+                          <span className="rounded-md border border-white/5 bg-white/5 px-2 py-1">
+                            Lng: {shortenResult.longitude!.toFixed(4)}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="rounded-md border border-yellow-500/10 bg-yellow-500/5 px-2 py-1 text-yellow-500/80">
+                          Location: Not captured
+                        </span>
+                      )}
+                    </div>
+                    {hasLocation(shortenResult.latitude, shortenResult.longitude) && (
+                      <LocationMap
+                        latitude={shortenResult.latitude!}
+                        longitude={shortenResult.longitude!}
+                      />
+                    )}
                   </div>
                 )}
               </div>
@@ -478,7 +550,7 @@ export default function DashboardPage() {
                               </svg>
                             </button>
                             <button
-                              onClick={() => setActiveQrUrl({ shortUrl: url.shortUrl, shortCode: url.shortCode })}
+                              onClick={() => openQrModal({ shortUrl: url.shortUrl, shortCode: url.shortCode })}
                               className="text-text-muted/60 hover:text-text transition-colors cursor-pointer"
                               title="Get QR Code"
                             >
@@ -516,21 +588,34 @@ export default function DashboardPage() {
                                 Exp: {formatDate(url.expiresAt)}
                               </span>
                             )}
-                            {url.platform && (
-                              <span className="inline-flex items-center gap-1 bg-white/5 border border-white/5 rounded px-1.5 py-0.5 text-[9px] font-bold text-text-muted/80 uppercase">
-                                {url.platform}
-                              </span>
-                            )}
-                            {url.latitude !== undefined && url.latitude !== 0 && url.longitude !== undefined && url.longitude !== 0 && (
-                              <span className="flex items-center gap-1 text-text-muted/50" title="Shortened coordinates">
-                                <svg className="h-3 w-3 text-accent/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                {url.latitude.toFixed(4)}, {url.longitude.toFixed(4)}
+                            <span className="inline-flex items-center gap-1 bg-white/5 border border-white/5 rounded px-1.5 py-0.5 text-[9px] font-bold text-text-muted/80 uppercase">
+                              Platform: {url.platform || "Unknown"}
+                            </span>
+                            {hasLocation(url.latitude, url.longitude) ? (
+                              <>
+                                <span className="flex items-center gap-1 text-text-muted/50" title="Latitude">
+                                  <svg className="h-3 w-3 text-accent/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  </svg>
+                                  Lat: {url.latitude!.toFixed(4)}
+                                </span>
+                                <span className="flex items-center gap-1 text-text-muted/50" title="Longitude">
+                                  Lng: {url.longitude!.toFixed(4)}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="flex items-center gap-1 text-yellow-500/70" title="Location was not captured">
+                                Location: Not captured
                               </span>
                             )}
                           </div>
+                          {hasLocation(url.latitude, url.longitude) && (
+                            <LocationMap
+                              latitude={url.latitude!}
+                              longitude={url.longitude!}
+                            />
+                          )}
                         </div>
 
                         {/* Actions & Metrics */}
@@ -636,7 +721,7 @@ export default function DashboardPage() {
             <div className="w-full flex justify-between items-center border-b border-white/5 pb-3">
               <h3 className="text-base font-bold text-white">QR Code</h3>
               <button 
-                onClick={() => setActiveQrUrl(null)} 
+                onClick={closeQrModal} 
                 className="text-text-muted hover:text-text cursor-pointer text-lg font-bold"
                 aria-label="Close modal"
               >
@@ -671,7 +756,7 @@ export default function DashboardPage() {
             <div className="flex gap-3 w-full">
               <button
                 type="button"
-                onClick={() => setActiveQrUrl(null)}
+                onClick={closeQrModal}
                 className="flex-1 rounded-xl border border-white/5 bg-white/5 py-3 text-xs font-bold text-text-muted hover:text-text hover:bg-white/10 transition-colors cursor-pointer"
               >
                 Close

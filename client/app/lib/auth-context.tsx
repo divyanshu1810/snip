@@ -24,17 +24,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for existing auth on mount
-    const storedUser = localStorage.getItem("user");
-    const token = localStorage.getItem("accessToken");
-    if (storedUser && token) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch {
-        localStorage.clear();
+    let cancelled = false;
+
+    queueMicrotask(() => {
+      // Check for existing auth on mount
+      const storedUser = localStorage.getItem("user");
+      const token = localStorage.getItem("accessToken");
+      let nextUser: User | null = null;
+
+      if (storedUser && token) {
+        try {
+          nextUser = JSON.parse(storedUser) as User;
+        } catch {
+          localStorage.clear();
+        }
       }
-    }
-    setIsLoading(false);
+
+      if (!cancelled) {
+        setUser(nextUser);
+        setIsLoading(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const login = async (payload: LoginPayload) => {
