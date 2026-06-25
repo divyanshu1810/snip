@@ -103,6 +103,9 @@ public class UrlWriteGrpcService extends UrlWriteServiceGrpc.UrlWriteServiceImpl
         url.setId(idGenerator.nextId());
         url.setShortCode(shortCode);
         url.setLongUrl(request.getLongUrl());
+        url.setLatitude(request.getLatitude());
+        url.setLongitude(request.getLongitude());
+        url.setPlatform(request.getPlatform().isBlank() ? null : request.getPlatform());
         if (request.getUserId() != null && !request.getUserId().isBlank()) {
             url.setUserId(java.util.UUID.fromString(request.getUserId()));
         }
@@ -206,6 +209,10 @@ public class UrlWriteGrpcService extends UrlWriteServiceGrpc.UrlWriteServiceImpl
                     .setClickCount(url.getClickCount())
                     .setCreatedAt(url.getCreatedAt().toString())
                     .setExpiresAt(url.getExpiresAt() != null ? url.getExpiresAt().toString() : "")
+                    .setQrClickCount(url.getQrClickCount())
+                    .setLatitude(url.getLatitude() != null ? url.getLatitude() : 0.0)
+                    .setLongitude(url.getLongitude() != null ? url.getLongitude() : 0.0)
+                    .setPlatform(url.getPlatform() != null ? url.getPlatform() : "")
                     .build());
         }
 
@@ -216,9 +223,15 @@ public class UrlWriteGrpcService extends UrlWriteServiceGrpc.UrlWriteServiceImpl
     @Override
     public void trackClick(TrackClickRequest request, StreamObserver<TrackClickResponse> responseObserver) {
         String shortCode = request.getShortCode();
-        log.debug("Tracking click for shortCode: {}", shortCode);
+        boolean isQr = request.getIsQr();
+        log.debug("Tracking click for shortCode: {}, isQr: {}", shortCode, isQr);
 
-        int updated = urlRepository.incrementClickCount(shortCode);
+        int updated;
+        if (isQr) {
+            updated = urlRepository.incrementQrClickCount(shortCode);
+        } else {
+            updated = urlRepository.incrementClickCount(shortCode);
+        }
         boolean success = updated > 0;
 
         responseObserver.onNext(TrackClickResponse.newBuilder()

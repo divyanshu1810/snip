@@ -28,4 +28,9 @@ public interface UrlRepository extends JpaRepository<Url, Long> {
     @Transactional
     @Query("UPDATE Url u SET u.clickCount = u.clickCount + 1 WHERE u.shortCode = :shortCode AND u.deleted = false")
     int incrementClickCount(@Param("shortCode") String shortCode);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE Url u SET u.clickCount = u.clickCount + 1, u.qrClickCount = u.qrClickCount + 1 WHERE u.shortCode = :shortCode AND u.deleted = false")
+    int incrementQrClickCount(@Param("shortCode") String shortCode);
 }

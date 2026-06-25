@@ -26,6 +26,18 @@ public class Url {
     @Column(name = "click_count", nullable = false)
     private long clickCount = 0;
 
+    @Column(name = "qr_click_count", nullable = false)
+    private long qrClickCount = 0;
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "platform", length = 50)
+    private String platform;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -80,6 +92,38 @@ public class Url {
 
     public void setClickCount(long clickCount) {
         this.clickCount = clickCount;
+    }
+
+    public long getQrClickCount() {
+        return qrClickCount;
+    }
+
+    public void setQrClickCount(long qrClickCount) {
+        this.qrClickCount = qrClickCount;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public String getPlatform() {
+        return platform;
+    }
+
+    public void setPlatform(String platform) {
+        this.platform = platform;
     }
 
     public Instant getCreatedAt() {

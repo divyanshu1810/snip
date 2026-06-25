@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import Navbar from "./components/Navbar";
 
@@ -90,7 +88,7 @@ export default function Home() {
                       <div className="text-[11px] font-semibold text-primary-light uppercase tracking-wider">Generated Snip Link</div>
                       <div className="flex items-center justify-between gap-3">
                         <div className="text-sm font-bold text-accent-light font-mono truncate">
-                          http://snip.io/oga9WGe
+                          https://snip.io/oga9WGe
                         </div>
                         <span className="rounded-md bg-accent/10 px-2 py-1 text-[10px] font-bold text-accent-light uppercase">
                           Active

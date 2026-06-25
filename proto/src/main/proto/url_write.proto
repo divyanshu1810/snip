@@ -25,6 +25,9 @@ message ShortenUrlRequest {
   string user_id = 2;
   string custom_code = 3;    // Optional: vanity short code
   int64 expires_in_hours = 4; // Optional: 0 = never expires
+  double latitude = 5;
+  double longitude = 6;
+  string platform = 7;
 }
 
 message ShortenUrlResponse {
@@ -57,6 +60,10 @@ message UrlItem {
   int64 click_count = 4;
   string created_at = 5;
   string expires_at = 6;
+  int64 qr_click_count = 7;
+  double latitude = 8;
+  double longitude = 9;
+  string platform = 10;
 }
 
 message GetUserUrlsResponse {
@@ -68,6 +75,7 @@ message GetUserUrlsResponse {
 
 message TrackClickRequest {
   string short_code = 1;
+  bool is_qr = 2;
 }
 
 message TrackClickResponse {

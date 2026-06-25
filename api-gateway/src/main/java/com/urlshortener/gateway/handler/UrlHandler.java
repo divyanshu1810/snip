@@ -68,7 +68,9 @@ public class UrlHandler {
                             .subscribeOn(Schedulers.boundedElastic())
                             .flatMap(response -> {
                                 if (response.getFound()) {
-                                    trackClickAsync(shortCode);
+                                    boolean isQr = request.queryParam("source").filter("qr" :: equals).isPresent()
+                                            || request.queryParam("qr").isPresent();
+                                    trackClickAsync(shortCode, isQr);
                                     return ServerResponse
                                             .temporaryRedirect(URI.create(response.getLongUrl()))
                                             .build();
@@ -103,6 +105,9 @@ public class UrlHandler {
                                             String longUrl = (String) body.getOrDefault("url", "");
                                             String customCode = (String) body.getOrDefault("customCode", "");
                                             Number expiresInHours = (Number) body.getOrDefault("expiresInHours", 0);
+                                            Number latitude = (Number) body.getOrDefault("latitude", 0.0);
+                                            Number longitude = (Number) body.getOrDefault("longitude", 0.0);
+                                            String platform = (String) body.getOrDefault("platform", "");
 
                                             return Mono.fromCallable(() -> writeStub.shortenUrl(
                                                             ShortenUrlRequest.newBuilder()
@@ -110,6 +115,9 @@ public class UrlHandler {
                                                                     .setUserId(auth.getUserId())
                                                                     .setCustomCode(customCode != null ? customCode : "")
                                                                     .setExpiresInHours(expiresInHours != null ? expiresInHours.longValue() : 0)
+                                                                    .setLatitude(latitude != null ? latitude.doubleValue() : 0.0)
+                                                                    .setLongitude(longitude != null ? longitude.doubleValue() : 0.0)
+                                                                    .setPlatform(platform != null ? platform : "")
                                                                     .build()))
                                                     .subscribeOn(Schedulers.boundedElastic())
                                                     .flatMap(response -> {
@@ -227,11 +235,12 @@ public class UrlHandler {
                 .bodyValue(Map.of("error", "Internal server error"));
      }
 
-    private void trackClickAsync(String shortCode) {
+    private void trackClickAsync(String shortCode, boolean isQr) {
         Mono.fromRunnable(() -> {
             try {
                 writeStub.trackClick(TrackClickRequest.newBuilder()
                         .setShortCode(shortCode)
+                        .setIsQr(isQr)
                         .build());
             } catch (Exception e) {
                 log.warn("Failed to track click for {}: {}", shortCode, e.getMessage());

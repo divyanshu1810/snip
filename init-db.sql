@@ -23,6 +23,10 @@ CREATE TABLE IF NOT EXISTS urls (
     long_url        TEXT NOT NULL,
     user_id         UUID REFERENCES users(id) ON DELETE SET NULL,
     click_count     BIGINT NOT NULL DEFAULT 0,
+    qr_click_count  BIGINT NOT NULL DEFAULT 0,
+    latitude        DOUBLE PRECISION,
+    longitude       DOUBLE PRECISION,
+    platform        VARCHAR(50),
     created_at      TIMESTAMP NOT NULL DEFAULT NOW(),
     expires_at      TIMESTAMP,
     deleted         BOOLEAN NOT NULL DEFAULT FALSE

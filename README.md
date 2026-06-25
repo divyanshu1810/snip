@@ -81,12 +81,12 @@ Client         API Gateway         Read Service            Redis            Writ
   │                 │                   │                    │                 │                   │
   ├─ GET /{code} ──►│                   │                    │                 │                   │
   │                 ├─ ResolveUrl() ───►│                    │                 │                   │
-  │                 │                   ├─ GET url:{code} ──►│              │                   │
-  │                 │                   │◄─ [Cache Hit] ─────┤            │                   │
+  │                 │                   ├─ GET url:{code} ──►│                 │                   │
+  │                 │                   │◄─ [Cache Hit] ─────┤                 │                   │
   │                 │◄── Long URL ──────┤                    │                 │                   │
   │◄─ 302 Redirect ─┤                   │                    │                 │                   │
   │                 │                   │                    │                 │                   │
-  │                 ├─ [Async Thread Pool] ─── TrackClick() ─────────────────►│                   │
+  │                 ├─ [Async Thread Pool] ─── TrackClick() ─────────────────► │                   │
   │                 │                   │                    │                 ├─ UPDATE count ─►  │
 ```
 

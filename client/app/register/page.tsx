@@ -63,7 +63,7 @@ export default function RegisterPage() {
             {/* Dots overlay for texture */}
             <div className="absolute inset-0 dots-pattern opacity-[0.03] pointer-events-none" />
 
-            <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
+            <form id="register-form" onSubmit={handleSubmit} className="space-y-5 relative z-10">
               {error && (
                 <div className="rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3.5 text-sm text-red-400 flex items-start gap-2 animate-fade-in-up">
                   <svg className="h-5 w-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -156,7 +156,7 @@ export default function RegisterPage() {
                 </label>
                 <div className="relative">
                   <input
-                    id="confirmPassword"
+                    id="confirm-password"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -173,6 +173,7 @@ export default function RegisterPage() {
               </div>
 
               <button
+                id="register-submit-btn"
                 type="submit"
                 disabled={loading}
                 className="w-full btn-primary rounded-xl py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -188,6 +189,7 @@ export default function RegisterPage() {
               <p className="text-sm text-text-muted">
                 Already have an account?{" "}
                 <Link
+                  id="register-to-login-link"
                   href="/login"
                   className="font-bold text-accent-light hover:text-accent transition-colors"
                 >

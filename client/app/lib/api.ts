@@ -29,6 +29,9 @@ export interface ShortenPayload {
   url: string;
   customCode?: string;
   expiresInHours?: number;
+  latitude?: number;
+  longitude?: number;
+  platform?: string;
 }
 
 export interface ShortenResponse {
@@ -43,6 +46,10 @@ export interface UrlItem {
   shortUrl: string;
   longUrl: string;
   clickCount: number;
+  qrClickCount: number;
+  latitude?: number;
+  longitude?: number;
+  platform?: string;
   createdAt: string;
   expiresAt?: string;
 }
